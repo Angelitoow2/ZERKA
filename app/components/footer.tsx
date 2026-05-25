@@ -15,17 +15,25 @@ const NavBtn = ({
   label,
   activeTab,
   setActiveTab,
+  onClick,
 }: {
   tab: Tab;
   icon: React.ReactNode;
   label: string;
   activeTab: Tab;
   setActiveTab: (tab: Tab) => void;
+  onClick?: () => void;
 }) => {
   const isActive = activeTab === tab;
   return (
     <button
-      onClick={() => setActiveTab(tab)}
+      onClick={() => {
+        if (onClick) {
+          onClick();
+        } else {
+          setActiveTab(tab);
+        }
+      }}
       className={`flex-1 flex flex-col items-center
         active:scale-95 transition-all gap-0.5 
         ${isActive ? "text-lime-600 font-semibold" : "text-gray-500 hover:text-lime-600"}`}
@@ -44,8 +52,13 @@ const NavBtn = ({
   );
 };
 
-const Footer = () => {
-  const [activeTab, setActiveTab] = useState<Tab>("inicio");
+interface FooterProps {
+  onPublicar?: () => void;
+  activeTab: Tab;
+  setActiveTab: (tab: Tab) => void;
+}
+
+const Footer = ({ onPublicar, activeTab, setActiveTab }: FooterProps) => {
 
   return (
     <footer
@@ -55,9 +68,9 @@ const Footer = () => {
       {/* ---- Botón central flotante ---- */}
       <div className="absolute -top-7 left-1/2 -translate-x-1/2 z-10">
         <button
-          onClick={() => setActiveTab("publicar")}
-          className={`rounded-full shadow-xl active:scale-95 transition-all duration-200
-            ${activeTab === "publicar" ? "bg-lime-600" : "bg-green-900 hover:bg-lime-600"}`}
+          onClick={onPublicar}
+          className="rounded-full shadow-xl active:scale-95 transition-all duration-200
+            bg-green-900 hover:bg-lime-600"
         >
           <PiPlusCircleFill className="h-14 w-14 text-white" />
         </button>

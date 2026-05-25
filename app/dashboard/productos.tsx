@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaStar, FaMapMarkerAlt, FaRegHeart, FaHeart } from "react-icons/fa";
 import { MdOutlineLocalOffer } from "react-icons/md";
 
@@ -22,7 +22,11 @@ const ITEMS_PER_PAGE = 32;
 export default function Productos({ initialProducts }: { initialProducts: ProductType[] }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [favorites, setFavorites] = useState<number[]>([]);
-  console.log(initialProducts)
+
+  // Reset to page 1 when the filter changes the initialProducts
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [initialProducts]);
 
   // Lógica de paginación basada en los productos recibidos
   const totalPages = Math.ceil(initialProducts.length / ITEMS_PER_PAGE);

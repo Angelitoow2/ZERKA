@@ -4,8 +4,15 @@ import { IoSearchOutline, IoCloseOutline } from "react-icons/io5";
 import { IoMdNotificationsOutline } from "react-icons/io";
 import { FaStar } from "react-icons/fa";
 
-const Header = () => {
-  const [query, setQuery] = useState("");
+const Header = ({ 
+  query = "", 
+  setQuery = (q: string) => {},
+  onOpenPerfil
+}: { 
+  query?: string; 
+  setQuery?: (q: string) => void;
+  onOpenPerfil?: () => void;
+}) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -83,8 +90,9 @@ const Header = () => {
         <FaStar className="h-6 w-6" />
       </button>
 
-      {/* Botón de perfil (ejemplo) */}
+      {/* Botón de perfil */}
       <button
+        onClick={onOpenPerfil}
         className="flex items-end text-gray-500 hover:text-lime-600 transition-colors cursor-pointer"
         aria-label="Perfil"
       >

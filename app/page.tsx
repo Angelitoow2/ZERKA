@@ -76,7 +76,10 @@ const Login = () => {
           />
           <button
             type="button"
-            onClick={() => setActiveTab("login")}
+            onClick={() => {
+              setActiveTab("login");
+              setMessage({ text: "", type: "" });
+            }}
             className={`relative z-10 flex-1 font-bold py-3 px-2 rounded-full text-sm sm:text-base
               transition-colors duration-300 cursor-pointer hover:text-white
               ${activeTab === "login" ? "text-white" : "text-green-900"}`}
@@ -89,7 +92,8 @@ const Login = () => {
               setActiveTab("register");
               setPassword("");
               setEmail("");
-              setShowPassword(!showPassword);
+              setShowPassword(false);
+              setMessage({ text: "", type: "" });
             }}
             className={`relative z-10 flex-1 font-bold py-3 px-2 rounded-full text-sm sm:text-base
               transition-colors duration-300 cursor-pointer hover:text-white

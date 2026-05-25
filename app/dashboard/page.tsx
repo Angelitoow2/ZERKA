@@ -1,11 +1,12 @@
-import Header from "../components/header";
-import Footer from "../components/footer";
-import Categories from "../components/categories";
-import Logo from "../components/logo";
-import Productos from "./productos";
+import { cookies } from "next/headers";
 import { prisma } from "../lib/prisma";
+import DashboardContent from "./DashboardContent";
 
 const Dashboard = async () => {
+  const cookieStore = await cookies();
+  const userIdCookie = cookieStore.get("user_id")?.value;
+  const currentUserId = userIdCookie ? parseInt(userIdCookie, 10) : null;
+
   // Obtener las publicaciones desde la base de datos
   const publicacionesRaw = await prisma.publicacion.findMany({
     include: {
@@ -17,6 +18,9 @@ const Dashboard = async () => {
       },
       imagen: true,
       producto: true,
+      servicio: true,
+      trueque: true,
+      solicitud: true,
       barrio: {
         include: {
           ciudad: true,
@@ -29,6 +33,11 @@ const Dashboard = async () => {
       fecha_publicacion: "desc",
     },
   });
+
+  const categoriasRaw = await prisma.categoria.findMany({
+    orderBy: { nombre_categoria: "asc" }
+  });
+
   // Mapear los datos para que sean seguros de enviar al cliente (Serializar Decimal)
   const productosDb = publicacionesRaw.map((pub) => {
     // Usamos la primera imagen si existe, o un placeholder
@@ -39,6 +48,7 @@ const Dashboard = async () => {
 
     return {
       id: pub.pkid_publicacion,
+      usuarioId: pub.usuario.pkid_usuario,
       telephone:
         pub.fkidvisibilidadcontacto_publicacion === 1
           ? pub.usuario.telefono.length > 0
@@ -48,8 +58,9 @@ const Dashboard = async () => {
             : "No disponible"
           : "Contacto privado",
       title: pub.titulo_publicacion,
-      // Si es producto y tiene precio lo usamos, si no, lo marcamos como 0 o negociable
-      price: pub.producto ? Number(pub.producto.precio_producto) : 0,
+      // Determinar tipo y precio
+      type: pub.producto ? "Producto" : pub.servicio ? "Servicio" : pub.trueque ? "Trueque" : pub.solicitud ? "Solicitud" : "Otro",
+      price: pub.producto ? Number(pub.producto.precio_producto) : pub.servicio ? Number(pub.servicio.precio_servicio) : 0,
       rating:
         pub.usuario
           .calificacion_calificacion_fkidusuariocalificado_calificacionTousuario
@@ -75,6 +86,11 @@ const Dashboard = async () => {
     };
   });
 
+  const categoriasDb = categoriasRaw.map((c) => ({
+    id: c.pkid_categoria,
+    nombre: c.nombre_categoria
+  }));
+
   return (
     <main
       className="flex min-h-screen bg-cover bg-center bg-no-repeat"
@@ -83,39 +99,10 @@ const Dashboard = async () => {
           "linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0.1)), url('/fondo.png')",
       }}
     >
-      {/* ------------------------------------------------ CABECERA ------------------------------------------- */}
-      <Header />
-
-      {/* ------------------------------------------------- LOGO ---------------------------------------------- */}
-      <Logo />
-
-      {/* ------------------------------------------------ CATEGORIAS ----------------------------------------- */}
-      <Categories />
-
-      {/* ----------------------------------------------------- CONTENIDO ------------------------------------- */}
-      <div className="flex-1 mt-[100px] lg:ml-6 lg:mr-10 px-4 pb-32 overflow-x-hidden">
-
-        {/* Banner de Ejemplo (Simulando el mockup) */}
-        <div className="w-full h-48 md:h-64 rounded-[20px] bg-green-800 mb-8 overflow-hidden relative shadow-md hidden sm:block">
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-80"
-            style={{ backgroundImage: "url('/mural.png')" }}
-          ></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-green-900/90 to-transparent flex items-center p-8 md:p-12">
-            <h1 className="text-white text-3xl md:text-5xl font-black max-w-[500px] leading-tight italic tracking-wide drop-shadow-lg">
-              PRODUCTOS HECHOS CON ESFUERZO, PARA TODOS <span className="text-lime-400 not-italic">💚</span>
-            </h1>
-          </div>
-        </div>
-
-        {/* Tarjetas de Productos */}
-        <Productos initialProducts={productosDb} />
-      </div>
-
-      {/* ------------------------------------------------- FOOTER -------------------------------------------- */}
-      <Footer />
+      <DashboardContent productosDb={productosDb} categoriasDb={categoriasDb} currentUserId={currentUserId} />
     </main>
   );
 };
 
 export default Dashboard;
+
